@@ -1,7 +1,841 @@
 <!DOCTYPE html>
-<html lang="UTF-8" />
+<html lang="ja">
 <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width,initial-scale=1.0" />
-    <title> HackClad TRPG キャラクターシート</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HacKClaD TRPG キャラクターシート</title>
+  <style>
+    :root {
+      --bg: #111318;
+      --panel: #191d24;
+      --panel-2: #222731;
+      --text: #eef1f6;
+      --muted: #9aa3b2;
+      --border: #323946;
+      --accent: #e05a47;
+      --accent-soft: rgba(224, 90, 71, 0.18);
+      --acquired: #2ea043;
+      --acquired-soft: rgba(46, 160, 67, 0.22);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 20px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", sans-serif;
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+    }
+
+    header.top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px 18px;
+      margin-bottom: 16px;
+    }
+
+    header.top-bar h1 {
+      margin: 0;
+      font-size: 18px;
+      letter-spacing: 0.04em;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    button {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 6px 10px;
+      font-size: 12px;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    button:hover {
+      border-color: var(--accent);
+      background: #2b313e;
+    }
+
+    button.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      font-weight: bold;
+    }
+
+    button.primary:hover {
+      opacity: 0.9;
+    }
+
+    button.danger:hover {
+      border-color: #f85149;
+      color: #ff7b72;
+    }
+
+    .grid-main {
+      display: grid;
+      grid-template-columns: 1.05fr 1.45fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    @media (max-width: 960px) {
+      .grid-main {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    section.card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px 16px;
+      margin-bottom: 16px;
+    }
+
+    .section-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      border-bottom: 2px solid var(--accent);
+      padding-bottom: 6px;
+      margin: 0 0 12px 0;
+    }
+
+    .section-title h2 {
+      margin: 0;
+      font-size: 15px;
+    }
+
+    .section-title .en {
+      font-size: 11px;
+      color: var(--muted);
+      letter-spacing: 0.08em;
+      font-weight: bold;
+    }
+
+    .profile-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px 12px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .field.full {
+      grid-column: 1 / -1;
+    }
+
+    label {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    input[type="text"],
+    input[type="number"],
+    select,
+    textarea {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 6px 8px;
+      font-size: 13px;
+      font-family: inherit;
+      width: 100%;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 54px;
+    }
+
+    .stat-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 10px;
+    }
+
+    .stat-box {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 10px;
+    }
+
+    .stat-box .label {
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .stepper {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .stepper input {
+      width: 64px;
+      text-align: center;
+      font-weight: bold;
+      font-size: 15px;
+    }
+
+    .note-box {
+      margin-top: 8px;
+      padding: 8px 10px;
+      background: var(--accent-soft);
+      border-left: 3px solid var(--accent);
+      border-radius: 4px;
+      font-size: 12px;
+      color: #ffd6d0;
+    }
+
+    .emotion-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1.4fr auto;
+      gap: 6px;
+      margin-bottom: 6px;
+      align-items: center;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table.personality-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      min-width: 620px;
+    }
+
+    table.personality-table th,
+    table.personality-table td {
+      border: 1px solid var(--border);
+      padding: 4px 6px;
+      text-align: center;
+    }
+
+    table.personality-table th {
+      background: var(--panel-2);
+      font-weight: bold;
+    }
+
+    table.personality-table td.num {
+      font-weight: bold;
+      background: var(--panel-2);
+      width: 34px;
+    }
+
+    .p-cell {
+      cursor: pointer;
+      user-select: none;
+      transition: background 0.12s;
+    }
+
+    .p-cell:hover {
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .p-cell.acquired {
+      background: var(--acquired-soft);
+      color: #7ee787;
+      font-weight: bold;
+      box-shadow: inset 0 0 0 1px var(--acquired);
+    }
+
+    .p-cell.row-7 {
+      background: #090a0d;
+      color: #e6edf3;
+    }
+
+    .p-cell.row-7.acquired {
+      background: #14361d;
+      color: #7ee787;
+    }
+
+    .p-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+    }
+
+    .p-inner input[type="checkbox"] {
+      width: auto;
+      margin: 0;
+      cursor: pointer;
+    }
+
+    .skill-card {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 10px;
+      margin-bottom: 8px;
+    }
+
+    .skill-top {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr 1fr 0.8fr auto;
+      gap: 6px;
+      margin-bottom: 6px;
+      align-items: center;
+    }
+
+    @media (max-width: 720px) {
+      .skill-top {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .items-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    @media (max-width: 640px) {
+      .items-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .item-card {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 8px 10px;
+    }
+
+    .item-card.used {
+      opacity: 0.55;
+    }
+
+    .item-name {
+      font-weight: bold;
+      margin-bottom: 2px;
+    }
+
+    .item-desc {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .buff-list {
+      display: grid;
+      gap: 6px;
+    }
+
+    .buff-item {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 7px 10px;
+      font-size: 12px;
+    }
+
+    .buff-item strong {
+      color: #ffa657;
+      margin-right: 6px;
+    }
+
+    .status-toast {
+      font-size: 11px;
+      color: #7ee787;
+    }
+  </style>
 </head>
+<body>
+  <div class="container">
+    <header class="top-bar">
+      <div>
+        <h1>HacKClaD TRPG キャラクターシート</h1>
+        <span class="status-toast" id="saveStatus">自動保存有効</span>
+      </div>
+      <div class="toolbar">
+        <button class="primary" onclick="exportJSON()">JSON保存</button>
+        <button onclick="document.getElementById('importFile').click()">JSON読込</button>
+        <input type="file" id="importFile" accept=".json" style="display:none" onchange="importJSON(event)" />
+        <button class="danger" onclick="resetSheet()">シート初期化</button>
+      </div>
+    </header>
+
+    <div class="grid-main">
+      <!-- 左カラム：プロフィール・リソース・感情・アイテム・バフ -->
+      <div>
+        <section class="card">
+          <div class="section-title">
+            <h2>プロフィール</h2>
+            <span class="en">PROFILE</span>
+          </div>
+          <div class="profile-grid">
+            <div class="field">
+              <label for="personName">人物名</label>
+              <input type="text" id="personName" data-bind="profile.personName" />
+            </div>
+            <div class="field">
+              <label for="kind">種類</label>
+              <input type="text" id="kind" data-bind="profile.kind" />
+            </div>
+            <div class="field">
+              <label for="charName">名前</label>
+              <input type="text" id="charName" data-bind="profile.charName" />
+            </div>
+            <div class="field">
+              <label for="age">年齢</label>
+              <input type="text" id="age" data-bind="profile.age" />
+            </div>
+            <div class="field">
+              <label for="gender">性別</label>
+              <input type="text" id="gender" data-bind="profile.gender" />
+            </div>
+            <div class="field">
+              <label for="faction">所属勢力</label>
+              <input type="text" id="faction" data-bind="profile.faction" />
+            </div>
+            <div class="field">
+              <label for="rank">ランク</label>
+              <input type="text" id="rank" data-bind="profile.rank" />
+            </div>
+            <div class="field">
+              <label for="style">流儀</label>
+              <input type="text" id="style" data-bind="profile.style" />
+            </div>
+            <div class="field">
+              <label for="hair">髪型</label>
+              <input type="text" id="hair" data-bind="profile.hair" />
+            </div>
+            <div class="field">
+              <label for="background">境遇</label>
+              <input type="text" id="background" data-bind="profile.background" />
+            </div>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="section-title">
+            <h2>魔力・功績点</h2>
+            <span class="en">MAGIC SHARDS & ACHIEVEMENT</span>
+          </div>
+          <div class="stat-row">
+            <div class="stat-box">
+              <div class="label">魔力：最大値</div>
+              <div class="stepper">
+                <button onclick="stepNum('magicMax', -1)">-</button>
+                <input type="number" id="magicMax" data-bind="magicMax" />
+                <button onclick="stepNum('magicMax', 1)">+</button>
+              </div>
+            </div>
+            <div class="stat-box">
+              <div class="label">魔力：現在値</div>
+              <div class="stepper">
+                <button onclick="stepNum('magicCurrent', -1)">-</button>
+                <input type="number" id="magicCurrent" data-bind="magicCurrent" />
+                <button onclick="stepNum('magicCurrent', 1)">+</button>
+              </div>
+            </div>
+            <div class="stat-box">
+              <div class="label">功績点</div>
+              <div class="stepper">
+                <button onclick="stepNum('achievement', -1)">-</button>
+                <input type="number" id="achievement" data-bind="achievement" />
+                <button onclick="stepNum('achievement', 1)">+</button>
+              </div>
+            </div>
+          </div>
+          <div class="note-box">
+            <strong>行動不能：</strong>【魔力】が0点になると行動不能。次のフェイズかラウンドの開始時に【魔力】を1点回復し、結晶化が発生。
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="section-title">
+            <h2>感情欄</h2>
+            <span class="en">EMOTIONS</span>
+          </div>
+          <div id="emotionsList"></div>
+          <button onclick="addEmotion()">＋ 感情を追加</button>
+          <div class="note-box">
+            <strong>介入：</strong>自分、もしくは【感情】を持っている相手が判定のサイコロを振った直後に使用できる。その判定にプラス2の修正がつく。
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="section-title">
+            <h2>アイテム</h2>
+            <span class="en">ITEMS</span>
+          </div>
+          <div class="items-grid" id="itemsList"></div>
+        </section>
+
+        <section class="card">
+          <div class="section-title">
+            <h2>バフリスト</h2>
+            <span class="en">BUFFS</span>
+          </div>
+          <div class="buff-list">
+            <div class="buff-item"><strong>攻撃バフ</strong>その区画にいるPCは与えるダメージが2点上昇。</div>
+            <div class="buff-item"><strong>防御バフ</strong>その区画にいるPCは受けるダメージを1点軽減。</div>
+            <div class="buff-item"><strong>回復バフ</strong>その区画にいるPCはシーンの終了時、もしくはラウンド終了時に【魔力】を1D3点回復。</div>
+            <div class="buff-item"><strong>判定バフ</strong>その区画にいるPCは判定のサイコロを振った直後、そのサイコロを1回振り直すことができる。1度使うと、使用不能になる。</div>
+            <div class="buff-item"><strong>移動バフ</strong>その区画にいるPCは移動のタイミングのとき、好きなマスに移動できる。1度使うと、使用不能になる。</div>
+            <div class="buff-item"><strong>発展バフ</strong>セッション終了時、PC全員が獲得できる功績点を1点上昇。</div>
+          </div>
+        </section>
+      </div>
+
+      <!-- 右カラム：個性リスト・スキル -->
+      <div>
+        <section class="card">
+          <div class="section-title">
+            <h2>個性リスト（クリックで修得切替）</h2>
+            <span class="en">PERSONALITIES</span>
+          </div>
+          <div class="table-wrap">
+            <table class="personality-table" id="personalityTable"></table>
+          </div>
+          <div class="note-box">
+            <strong>判定：</strong>2D6を振って目標値以上で成功。指定個性を修得していれば、目標値は5。代用するなら、目標値は5+指定個性までのマス数。
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="section-title">
+            <h2>スキル</h2>
+            <span class="en">SKILLS</span>
+          </div>
+          <div id="skillsList"></div>
+          <button onclick="addSkill()">＋ スキルを追加</button>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "hackclad_trpg_sheet_v1";
+
+    const FIELDS = [
+      ["人脈", "魔性", "素直", "研究", "医学", "作戦"],
+      ["経済力", "気品", "冷静", "論理", "電脳", "捕獲"],
+      ["守る者", "自信", "温厚", "推測", "通信", "爆弾"],
+      ["家族", "誠実", "真面目", "実験", "製作", "破壊"],
+      ["隣人", "会話", "控えめ", "検索", "機器", "射撃"],
+      ["断界", "業欲", "我執", "狂気", "絶望", "非道"],
+      ["努力", "笑顔", "楽観的", "追憶", "機動", "格闘"],
+      ["目的", "思いやり", "丁寧", "知覚", "隠密", "白兵武器"],
+      ["幸運", "愉快", "狡猾", "芸術", "偽装", "防御"],
+      ["名声", "華麗", "自由", "直感", "補給", "支援"],
+      ["仇敵", "派手", "豪胆", "儀式", "規律", "集団戦"]
+    ];
+
+    const ITEMS = [
+      { id: "meal", name: "食事", desc: "調査フェイズ中、自分が判定のサイコロを振る直前に使用できる。その判定にプラス1の修正がつく。" },
+      { id: "booster", name: "ブースター", desc: "自分が移動するときか、自分が判定を行う直前に使用できる。自分を1マス移動する。" },
+      { id: "potion", name: "回復薬", desc: "好きなときに使用できる。自分か同じマスにいるキャラクター1人の【魔力】を1D3点回復する。" },
+      { id: "bullet", name: "魔弾", desc: "自分が誰かにダメージを与えたときに使用できる。そのダメージを2点上昇する。" },
+      { id: "drone", name: "ドローン", desc: "誰かが判定のサイコロを振る直前に使用できる。その判定にプラス2の修正がつく。" },
+      { id: "armor", name: "装甲", desc: "自分がダメージを受けたときに使用できる。そのダメージを1D6点軽減する。" }
+    ];
+
+    function defaultState() {
+      return {
+        profile: {
+          personName: "",
+          kind: "",
+          charName: "",
+          age: "",
+          gender: "",
+          faction: "",
+          rank: "",
+          style: "",
+          hair: "",
+          background: ""
+        },
+        magicMax: 6,
+        magicCurrent: 6,
+        achievement: 0,
+        emotions: [{ target: "", feeling: "", memo: "" }],
+        acquiredPersonalities: [],
+        checkedPersonalities: [],
+        usedItems: [],
+        skills: [{ name: "", type: "攻撃", targetPersonality: "", range: "", effect: "" }]
+      };
+    }
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaultState();
+        return Object.assign(defaultState(), JSON.parse(raw));
+      } catch {
+        return defaultState();
+      }
+    }
+
+    function saveState(label = "保存しました") {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      const el = document.getElementById("saveStatus");
+      el.textContent = `${label}（${new Date().toLocaleTimeString("ja-JP", { hour: "2-digit", minute: "2-digit", second: "2-digit" })}）`;
+    }
+
+    function stepNum(key, delta) {
+      state[key] = (Number(state[key]) || 0) + delta;
+      document.getElementById(key).value = state[key];
+      saveState();
+    }
+
+    function renderAll() {
+      // プロフィール & 数値
+      document.querySelectorAll("[data-bind]").forEach((el) => {
+        const path = el.dataset.bind.split(".");
+        let val = state;
+        for (const p of path) val = val?.[p];
+        el.value = val ?? "";
+        el.oninput = () => {
+          let target = state;
+          for (let i = 0; i < path.length - 1; i++) target = target[path[i]];
+          target[path[path.length - 1]] = el.type === "number" ? Number(el.value) : el.value;
+          saveState();
+        };
+      });
+
+      renderEmotions();
+      renderPersonalityTable();
+      renderItems();
+      renderSkills();
+    }
+
+    function renderEmotions() {
+      const wrap = document.getElementById("emotionsList");
+      wrap.innerHTML = "";
+      state.emotions.forEach((emo, idx) => {
+        const row = document.createElement("div");
+        row.className = "emotion-row";
+        row.innerHTML = `
+          <input type="text" placeholder="対象" value="${escapeAttr(emo.target)}" />
+          <input type="text" placeholder="感情" value="${escapeAttr(emo.feeling)}" />
+          <input type="text" placeholder="メモ" value="${escapeAttr(emo.memo)}" />
+          <button class="danger" title="削除">×</button>
+        `;
+        const [tInput, fInput, mInput, delBtn] = row.children;
+        tInput.oninput = () => { state.emotions[idx].target = tInput.value; saveState(); };
+        fInput.oninput = () => { state.emotions[idx].feeling = fInput.value; saveState(); };
+        mInput.oninput = () => { state.emotions[idx].memo = mInput.value; saveState(); };
+        delBtn.onclick = () => { state.emotions.splice(idx, 1); renderEmotions(); saveState(); };
+        wrap.appendChild(row);
+      });
+    }
+
+    function addEmotion() {
+      state.emotions.push({ target: "", feeling: "", memo: "" });
+      renderEmotions();
+      saveState();
+    }
+
+    function renderPersonalityTable() {
+      const table = document.getElementById("personalityTable");
+      const headers = ["", "背景分野", "魅力分野", "性格分野", "情報分野", "技術分野", "戦闘分野"];
+      let html = `<thead><tr>${headers.map((h) => `<th>${h}</th>`).join("")}</tr></thead><tbody>`;
+
+      FIELDS.forEach((rowItems, rIdx) => {
+        const num = rIdx + 2;
+        const isRow7 = num === 7;
+        html += `<tr><td class="num">${num}</td>`;
+        rowItems.forEach((label, cIdx) => {
+          const key = `${num}-${cIdx}`;
+          const isAcq = state.acquiredPersonalities.includes(key);
+          const isChk = state.checkedPersonalities.includes(key);
+          html += `
+            <td class="p-cell ${isAcq ? "acquired" : ""} ${isRow7 ? "row-7" : ""}" data-key="${key}">
+              <div class="p-inner">
+                <span>${isAcq ? "● " : ""}${label}</span>
+                <input type="checkbox" ${isChk ? "checked" : ""} title="チェック" />
+              </div>
+            </td>
+          `;
+        });
+        html += `</tr>`;
+      });
+
+      html += `</tbody>`;
+      table.innerHTML = html;
+
+      table.querySelectorAll(".p-cell").forEach((cell) => {
+        const key = cell.dataset.key;
+        const cb = cell.querySelector('input[type="checkbox"]');
+        cb.onclick = (e) => {
+          e.stopPropagation();
+          if (cb.checked) {
+            if (!state.checkedPersonalities.includes(key)) state.checkedPersonalities.push(key);
+          } else {
+            state.checkedPersonalities = state.checkedPersonalities.filter((k) => k !== key);
+          }
+          saveState();
+        };
+        cell.onclick = () => {
+          if (state.acquiredPersonalities.includes(key)) {
+            state.acquiredPersonalities = state.acquiredPersonalities.filter((k) => k !== key);
+          } else {
+            state.acquiredPersonalities.push(key);
+          }
+          renderPersonalityTable();
+          saveState();
+        };
+      });
+    }
+
+    function renderItems() {
+      const wrap = document.getElementById("itemsList");
+      wrap.innerHTML = "";
+      ITEMS.forEach((item) => {
+        const used = state.usedItems.includes(item.id);
+        const card = document.createElement("div");
+        card.className = `item-card ${used ? "used" : ""}`;
+        card.innerHTML = `
+          <div>
+            <div class="item-name">${item.name}</div>
+            <div class="item-desc">${item.desc}</div>
+          </div>
+          <input type="checkbox" ${used ? "checked" : ""} title="使用済みにする" />
+        `;
+        const cb = card.querySelector('input[type="checkbox"]');
+        cb.onchange = () => {
+          if (cb.checked) {
+            if (!state.usedItems.includes(item.id)) state.usedItems.push(item.id);
+          } else {
+            state.usedItems = state.usedItems.filter((id) => id !== item.id);
+          }
+          renderItems();
+          saveState();
+        };
+        wrap.appendChild(card);
+      });
+    }
+
+    function renderSkills() {
+      const wrap = document.getElementById("skillsList");
+      wrap.innerHTML = "";
+      state.skills.forEach((sk, idx) => {
+        const card = document.createElement("div");
+        card.className = "skill-card";
+        card.innerHTML = `
+          <div class="skill-top">
+            <input type="text" placeholder="スキル名" value="${escapeAttr(sk.name)}" />
+            <select>
+              <option value="攻撃" ${sk.type === "攻撃" ? "selected" : ""}>攻撃</option>
+              <option value="サポート" ${sk.type === "サポート" ? "selected" : ""}>サポート</option>
+              <option value="常駐" ${sk.type === "常駐" ? "selected" : ""}>常駐</option>
+            </select>
+            <input type="text" placeholder="指定個性" value="${escapeAttr(sk.targetPersonality)}" />
+            <input type="text" placeholder="射程" value="${escapeAttr(sk.range)}" />
+            <button class="danger" title="削除">削除</button>
+          </div>
+          <textarea placeholder="効果">${escapeHtml(sk.effect)}</textarea>
+        `;
+        const [topRow, effArea] = card.children;
+        const [nameIn, typeSel, targetIn, rangeIn, delBtn] = topRow.children;
+        nameIn.oninput = () => { state.skills[idx].name = nameIn.value; saveState(); };
+        typeSel.onchange = () => { state.skills[idx].type = typeSel.value; saveState(); };
+        targetIn.oninput = () => { state.skills[idx].targetPersonality = targetIn.value; saveState(); };
+        rangeIn.oninput = () => { state.skills[idx].range = rangeIn.value; saveState(); };
+        effArea.oninput = () => { state.skills[idx].effect = effArea.value; saveState(); };
+        delBtn.onclick = () => { state.skills.splice(idx, 1); renderSkills(); saveState(); };
+        wrap.appendChild(card);
+      });
+    }
+
+    function addSkill() {
+      state.skills.push({ name: "", type: "攻撃", targetPersonality: "", range: "", effect: "" });
+      renderSkills();
+      saveState();
+    }
+
+    function exportJSON() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `${state.profile.charName || "hackclad-character"}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function importJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          state = Object.assign(defaultState(), JSON.parse(reader.result));
+          renderAll();
+          saveState("JSONを読み込みました");
+        } catch {
+          alert("JSONファイルの読み込みに失敗しました。");
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = "";
+    }
+
+    function resetSheet() {
+      if (!confirm("入力内容をすべて初期化しますか？")) return;
+      state = defaultState();
+      renderAll();
+      saveState("初期化しました");
+    }
+
+    function escapeAttr(str) {
+      return String(str ?? "").replace(/"/g, "&quot;");
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+
+    renderAll();
+    saveState("準備完了");
+  </script>
+</body>
+</html>
