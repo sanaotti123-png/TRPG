@@ -766,11 +766,30 @@
         {name:"スラッシュ",type:"攻撃",targetPersonality:"選択",range:"1",effect:"命中判定に成功すると、目標に1D6点のダメージを与える。"},
         {name:"ショット",type:"攻撃",targetPersonality:"選択",range:"4",effect:"命中判定に成功すると、目標に3点のダメージを与える。"}
     ]
+    const LAGART_SKILLS=[
+        {}
+    ]
+    const CHAVREUX_SKILLS=[
+        {}
+    ]
+    const VALONA_SKILLS=[
+        {}
+    ]
+    function getSkillsForIndex(idx,faction){
+        if(idx==0){
+            return GENERAL_SKILLS;
+        }
+        if(faction==="ラガルト")return LAGART_SKILLS;
+        if(faction==="シャヴルール")return CHAVREUX_SKILLS;
+        return [];
+    }
 
     function renderSkills() {
       const wrap = document.getElementById("skillsList");
       wrap.innerHTML = "";
       state.skills.forEach((sk, idx) => {
+        const currentFaction=document.getElementById("faction")?.value||state.profile.faction||"";
+        const acailableSkills=getSkillsForIndex(idx,currentFaction);
         const card = document.createElement("div");
         card.className = "skill-card";
 
