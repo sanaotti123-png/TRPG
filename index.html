@@ -762,6 +762,10 @@
         wrap.appendChild(card);
       });
     }
+    const general_skils=[
+        {name:"スラッシュ",type:"攻撃",targetPersonality:"選択",range:"1",effect:"命中判定に成功すると、目標に1D6点のダメージを与える。"},
+        {name:"ショット",type:"攻撃",targetPersonality:"選択",range:"4",effect:"命中判定に成功すると、目標に3点のダメージを与える。"}
+    ]
 
     function renderSkills() {
       const wrap = document.getElementById("skillsList");
@@ -769,9 +773,22 @@
       state.skills.forEach((sk, idx) => {
         const card = document.createElement("div");
         card.className = "skill-card";
+
+        const isFirstSkill = idx === 0;
+        const nameFieldHtml = isFirstSkill
+          ? `
+            <select>
+              <option value="">-- 汎用スキルを選択 --</option>
+              ${GENERAL_SKILLS.map(
+                (gs) => `<option value="${escapeAttr(gs.name)}" ${sk.name === gs.name ? "selected" : ""}>${escapeHtml(gs.name)}</option>`
+              ).join("")}
+            </select>
+          `
+          : `<input type="text" placeholder="スキル名" value="${escapeAttr(sk.name)}" />`;
+
         card.innerHTML = `
           <div class="skill-top">
-            <input type="text" placeholder="スキル名" value="${escapeAttr(sk.name)}" />
+            ${nameFieldHtml}
             <select>
               <option value="攻撃" ${sk.type === "攻撃" ? "selected" : ""}>攻撃</option>
               <option value="サポート" ${sk.type === "サポート" ? "selected" : ""}>サポート</option>
@@ -783,9 +800,34 @@
           </div>
           <textarea placeholder="効果">${escapeHtml(sk.effect)}</textarea>
         `;
+
         const [topRow, effArea] = card.children;
-        const [nameIn, typeSel, targetIn, rangeIn, delBtn] = topRow.children;
-        nameIn.oninput = () => { state.skills[idx].name = nameIn.value; saveState(); };
+        const [nameEl, typeSel, targetIn, rangeIn, delBtn] = topRow.children;
+
+        if (isFirstSkill) {
+          nameEl.onchange = () => {
+            const picked = GENERAL_SKILLS.find((gs) => gs.name === nameEl.value);
+            if (picked) {
+              state.skills[idx] = {
+                name: picked.name,
+                type: picked.type,
+                targetPersonality: picked.targetPersonality,
+                range: picked.range,
+                effect: picked.effect
+              };
+            } else {
+              state.skills[idx].name = "";
+            }
+            renderSkills();
+            saveState();
+          };
+        } else {
+          nameEl.oninput = () => {
+            state.skills[idx].name = nameEl.value;
+            saveState();
+          };
+        }
+
         typeSel.onchange = () => { state.skills[idx].type = typeSel.value; saveState(); };
         targetIn.oninput = () => { state.skills[idx].targetPersonality = targetIn.value; saveState(); };
         rangeIn.oninput = () => { state.skills[idx].range = rangeIn.value; saveState(); };
