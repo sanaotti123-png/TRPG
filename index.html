@@ -16,6 +16,7 @@
       --accent-soft: rgba(224, 90, 71, 0.18);
       --acquired: #2ea043;
       --acquired-soft: rgba(46, 160, 67, 0.22);
+      --test: #19a363;
     }
 
     * {
@@ -431,7 +432,15 @@
             </div>
             <div class="field">
               <label for="faction">所属勢力</label>
-              <input type="text" id="faction" data-bind="profile.faction" />
+              <select id="faction" data-bind="profile.faction">
+                <option value="">未選択</option>
+                <option value="ラガルト">ラガルト</option>
+                <option value="シャヴルール">シャヴルール</option>
+                <option value="ヴァローナ">ヴァローナ</option>
+                <option value="リュコス">リュコス</option>
+                <option value="アラネオ">アラネオ</option>
+                <option value="ノックス">ノックス</option>
+              </select>
             </div>
             <div class="field">
               <label for="rank">ランク</label>
