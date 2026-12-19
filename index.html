@@ -822,7 +822,7 @@
         `;
 
         const [topRow, effArea] = card.children;
-        const [nameEl, typeSel, targetIn, rangeIn, delBtn] = topRow.children;
+        const [nameSel, typeSel, targetIn, rangeIn, delBtn] = topRow.children;
 
         nameSel.onchange = () =>{
           const picked=availableSkills.find((s)=>s.name==nameSel.value);
