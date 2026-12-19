@@ -786,74 +786,80 @@
     }
 
     function renderSkills() {
-      const wrap = document.getElementById("skillsList");
-      wrap.innerHTML = "";
-      state.skills.forEach((sk, idx) => {
-        const currentFaction=document.getElementById("faction")?.value||state.profile.faction||"";
-        const acailableSkills=getSkillsForIndex(idx,currentFaction);
-        const card = document.createElement("div");
-        card.className = "skill-card";
+  const wrap = document.getElementById("skillsList");
+  wrap.innerHTML = "";
 
-        const isFirstSkill = idx === 0;
-        const nameFieldHtml = isFirstSkill
-          ? `
-            <select>
-              <option value="">-- 汎用スキルを選択 --</option>
-              ${GENERAL_SKILLS.map(
-                (gs) => `<option value="${escapeAttr(gs.name)}" ${sk.name === gs.name ? "selected" : ""}>${escapeHtml(gs.name)}</option>`
-              ).join("")}
-            </select>
-          `
-          : `<input type="text" placeholder="スキル名" value="${escapeAttr(sk.name)}" />`;
+  const currentFaction =
+    document.getElementById("faction")?.value || state.profile.faction || "";
 
-        card.innerHTML = `
-          <div class="skill-top">
-            ${nameFieldHtml}
-            <select>
-              <option value="攻撃" ${sk.type === "攻撃" ? "selected" : ""}>攻撃</option>
-              <option value="サポート" ${sk.type === "サポート" ? "selected" : ""}>サポート</option>
-              <option value="常駐" ${sk.type === "常駐" ? "selected" : ""}>常駐</option>
-            </select>
-            <input type="text" placeholder="指定個性" value="${escapeAttr(sk.targetPersonality)}" />
-            <input type="text" placeholder="射程" value="${escapeAttr(sk.range)}" />
-            <button class="danger" title="削除">削除</button>
-          </div>
-          <textarea placeholder="効果">${escapeHtml(sk.effect)}</textarea>
-        `;
+  state.skills.forEach((sk, idx) => {
+    const availableSkills = getSkillsForIndex(idx, currentFaction);
+    const card = document.createElement("div");
+    card.className = "skill-card";
 
-        const [topRow, effArea] = card.children;
-        const [nameSel, typeSel, targetIn, rangeIn, delBtn] = topRow.children;
+    const placeholderText =
+      idx === 0
+        ? "-- 汎用スキルを選択 --"
+        : currentFaction
+          ? `-- ${currentFaction}スキルを選択 --`
+          : "-- 所属勢力を先に選択 --";
 
-        nameSel.onchange = () =>{
-          const picked=availableSkills.find((s)=>s.name==nameSel.value);
-          if(picked){
-            state.skills[idx]={
-              name: picked.name,
-              type: picled.type,
-              targetPersonality: picked.targetPersonality,
-              range: picked.range,
-              effect: picked.effect
-            };
-          }else{
-            state.skills[idx]={
-              name:"",
-              type: "攻撃",
-              targetPersonality: "",
-              range: "",
-              effect: ""
-            };
-        }
-            renderSkills();
-            saveState();
-          };
-        typeSel.onchange = () => { state.skills[idx].type = typeSel.value; saveState(); };
-        targetIn.oninput = () => { state.skills[idx].targetPersonality = targetIn.value; saveState(); };
-        rangeIn.oninput = () => { state.skills[idx].range = rangeIn.value; saveState(); };
-        effArea.oninput = () => { state.skills[idx].effect = effArea.value; saveState(); };
-        delBtn.onclick = () => { state.skills.splice(idx, 1); renderSkills(); saveState(); };
-        wrap.appendChild(card);
-      });
-    }
+    card.innerHTML = `
+      <div class="skill-top">
+        <select>
+          <option value="">${escapeHtml(placeholderText)}</option>
+          ${availableSkills
+            .map(
+              (s) =>
+                `<option value="${escapeAttr(s.name)}" ${sk.name === s.name ? "selected" : ""}>${escapeHtml(s.name)}</option>`
+            )
+            .join("")}
+        </select>
+        <select>
+          <option value="攻撃" ${sk.type === "攻撃" ? "selected" : ""}>攻撃</option>
+          <option value="サポート" ${sk.type === "サポート" ? "selected" : ""}>サポート</option>
+          <option value="常駐" ${sk.type === "常駐" ? "selected" : ""}>常駐</option>
+        </select>
+        <input type="text" placeholder="指定個性" value="${escapeAttr(sk.targetPersonality)}" />
+        <input type="text" placeholder="射程" value="${escapeAttr(sk.range)}" />
+        <button class="danger" title="削除">削除</button>
+      </div>
+      <textarea placeholder="効果">${escapeHtml(sk.effect)}</textarea>
+    `;
+
+    const [topRow, effArea] = card.children;
+    const [nameSel, typeSel, targetIn, rangeIn, delBtn] = topRow.children;
+
+    nameSel.onchange = () => {
+      const picked = availableSkills.find((s) => s.name === nameSel.value);
+      if (picked) {
+        state.skills[idx] = {
+          name: picked.name,
+          type: picked.type,
+          targetPersonality: picked.targetPersonality,
+          range: picked.range,
+          effect: picked.effect
+        };
+      } else {
+        state.skills[idx] = {
+          name: "",
+          type: "攻撃",
+          targetPersonality: "",
+          range: "",
+          effect: ""
+        };
+      }
+      renderSkills();
+      saveState();
+    };
+    typeSel.onchange = () => { state.skills[idx].type = typeSel.value; saveState(); };
+    targetIn.oninput = () => { state.skills[idx].targetPersonality = targetIn.value; saveState(); };
+    rangeIn.oninput = () => { state.skills[idx].range = rangeIn.value; saveState(); };
+    effArea.oninput = () => { state.skills[idx].effect = effArea.value; saveState(); };
+    delBtn.onclick = () => { state.skills.splice(idx, 1); renderSkills(); saveState(); };
+    wrap.appendChild(card);
+  });
+}
 
     function addSkill() {
       state.skills.push({ name: "", type: "攻撃", targetPersonality: "", range: "", effect: "" });
