@@ -593,7 +593,7 @@
         emotions: [{ target: "", feeling: "", memo: "" }],
         acquiredPersonalities: [],
         checkedPersonalities: [],
-        usedItems: [],
+        itemCounts:{},
         skills: [{ name: "", type: "攻撃", targetPersonality: "", range: "", effect: "" }]
       };
     }
@@ -604,7 +604,19 @@
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return defaultState();
-        return Object.assign(defaultState(), JSON.parse(raw));
+
+        const parsed = JSON.parse(raw);
+        const merged = Object.assign(defaultState(), parsed);
+
+        if (!merged.itemCounts || typeof merged.itemCounts !== "object") {
+          merged.itemCounts = {};
+          if (Array.isArray(parsed.usedItems)) {
+            parsed.usedItems.forEach((id) => {
+              merged.itemCounts[id] = 1;
+            });
+          }
+        }
+        return merged;
       } catch {
         return defaultState();
       }
@@ -619,6 +631,14 @@
     function stepNum(key, delta) {
       state[key] = (Number(state[key]) || 0) + delta;
       document.getElementById(key).value = state[key];
+      saveState();
+    }
+
+    function stepItem(itemId,delta){
+      const current=Number(state.itemCounts?.[itemId]||0);
+      const next=Math.max(0,current+delta);
+      state.itemCounts[itemId]=next;
+      renderItems();
       saveState();
     }
 
@@ -726,27 +746,37 @@
     function renderItems() {
       const wrap = document.getElementById("itemsList");
       wrap.innerHTML = "";
+      state.itemCounts = state.itemCounts || {};
+
       ITEMS.forEach((item) => {
-        const used = state.usedItems.includes(item.id);
+        const count = Number(state.itemCounts[item.id]) || 0;
         const card = document.createElement("div");
-        card.className = `item-card ${used ? "used" : ""}`;
+        card.className = `item-card ${count === 0 ? "used" : ""}`;
         card.innerHTML = `
           <div>
-            <div class="item-name">${item.name}</div>
-            <div class="item-desc">${item.desc}</div>
+            <div class="item-name">${escapeHtml(item.name)}</div>
+            <div class="item-desc">${escapeHtml(item.desc)}</div>
           </div>
-          <input type="checkbox" ${used ? "checked" : ""} title="使用済みにする" />
+          <div class="stepper">
+            <button type="button" class="item-minus" title="減らす">-</button>
+            <input type="number" class="item-count" min="0" value="${count}" />
+            <button type="button" class="item-plus" title="増やす">+</button>
+          </div>
         `;
-        const cb = card.querySelector('input[type="checkbox"]');
-        cb.onchange = () => {
-          if (cb.checked) {
-            if (!state.usedItems.includes(item.id)) state.usedItems.push(item.id);
-          } else {
-            state.usedItems = state.usedItems.filter((id) => id !== item.id);
-          }
+
+        const minusBtn = card.querySelector(".item-minus");
+        const countInput = card.querySelector(".item-count");
+        const plusBtn = card.querySelector(".item-plus");
+
+        minusBtn.onclick = () => stepItem(item.id, -1);
+        plusBtn.onclick = () => stepItem(item.id, 1);
+        countInput.onchange = () => {
+          const next = Math.max(0, Number(countInput.value) || 0);
+          state.itemCounts[item.id] = next;
           renderItems();
           saveState();
         };
+
         wrap.appendChild(card);
       });
     }
