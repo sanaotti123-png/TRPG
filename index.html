@@ -802,7 +802,7 @@
         ? "-- 汎用スキルを選択 --"
         : currentFaction
           ? `-- ${currentFaction}スキルを選択 --`
-          : "-- 所属勢力を先に選択 --";
+          : "-- 所属勢力を先に選択してください --";
 
     card.innerHTML = `
       <div class="skill-top">
@@ -843,7 +843,7 @@
       } else {
         state.skills[idx] = {
           name: "",
-          type: "攻撃",
+          type: "",
           targetPersonality: "",
           range: "",
           effect: ""
