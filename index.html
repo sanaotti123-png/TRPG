@@ -517,20 +517,7 @@
           <div class="items-grid" id="itemsList"></div>
         </section>
 
-        <section class="card">
-          <div class="section-title">
-            <h2>バフリスト</h2>
-            <span class="en">BUFFS</span>
-          </div>
-          <div class="buff-list">
-            <div class="buff-item"><strong>攻撃バフ</strong>その区画にいるPCは与えるダメージが2点上昇。</div>
-            <div class="buff-item"><strong>防御バフ</strong>その区画にいるPCは受けるダメージを1点軽減。</div>
-            <div class="buff-item"><strong>回復バフ</strong>その区画にいるPCはシーンの終了時、もしくはラウンド終了時に【魔力】を1D3点回復。</div>
-            <div class="buff-item"><strong>判定バフ</strong>その区画にいるPCは判定のサイコロを振った直後、そのサイコロを1回振り直すことができる。1度使うと、使用不能になる。</div>
-            <div class="buff-item"><strong>移動バフ</strong>その区画にいるPCは移動のタイミングのとき、好きなマスに移動できる。1度使うと、使用不能になる。</div>
-            <div class="buff-item"><strong>発展バフ</strong>セッション終了時、PC全員が獲得できる功績点を1点上昇。</div>
-          </div>
-        </section>
+        
       </div>
 
       <!-- 右カラム：個性リスト・スキル -->
@@ -843,7 +830,7 @@
       } else {
         state.skills[idx] = {
           name: "",
-          type: "",
+          type: "攻撃",
           targetPersonality: "",
           range: "",
           effect: ""
