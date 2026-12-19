@@ -824,7 +824,7 @@
         const [topRow, effArea] = card.children;
         const [nameEl, typeSel, targetIn, rangeIn, delBtn] = topRow.children;
 
-        naneSel.onchange = () =>{
+        nameSel.onchange = () =>{
           const picked=availableSkills.find((s)=>s.name==nameSel.value);
           if(picked){
             state.skills[idx]={
