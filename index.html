@@ -646,6 +646,7 @@
           let target = state;
           for (let i = 0; i < path.length - 1; i++) target = target[path[i]];
           target[path[path.length - 1]] = el.type === "number" ? Number(el.value) : el.value;
+          if(el.id==="faction")renderSkills();
           saveState();
         };
       });
@@ -823,30 +824,28 @@
         const [topRow, effArea] = card.children;
         const [nameEl, typeSel, targetIn, rangeIn, delBtn] = topRow.children;
 
-        if (isFirstSkill) {
-          nameEl.onchange = () => {
-            const picked = GENERAL_SKILLS.find((gs) => gs.name === nameEl.value);
-            if (picked) {
-              state.skills[idx] = {
-                name: picked.name,
-                type: picked.type,
-                targetPersonality: picked.targetPersonality,
-                range: picked.range,
-                effect: picked.effect
-              };
-            } else {
-              state.skills[idx].name = "";
-            }
+        naneSel.onchange = () =>{
+          const picked=availableSkills.find((s)=>s.name==nameSel.value);
+          if(picked){
+            state.skills[idx]={
+              name: picked.name,
+              type: picled.type,
+              targetPersonality: picked.targetPersonality,
+              range: picked.range,
+              effect: picked.effect
+            };
+          }else{
+            state.skills[idx]={
+              name:"",
+              type: "攻撃",
+              targetPersonality: "",
+              range: "",
+              effect: ""
+            };
+        }
             renderSkills();
             saveState();
           };
-        } else {
-          nameEl.oninput = () => {
-            state.skills[idx].name = nameEl.value;
-            saveState();
-          };
-        }
-
         typeSel.onchange = () => { state.skills[idx].type = typeSel.value; saveState(); };
         targetIn.oninput = () => { state.skills[idx].targetPersonality = targetIn.value; saveState(); };
         rangeIn.oninput = () => { state.skills[idx].range = rangeIn.value; saveState(); };
